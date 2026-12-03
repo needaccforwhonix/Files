@@ -197,6 +197,8 @@ namespace Files.App.Views.Layouts
 				ContentScroller?.ChangeView(0, null, null, true);
 			else
 				ContentScroller?.ChangeView(null, 0, null, true);
+
+			ResetKeyboardFocusPosition();
 		}
 
 		[DynamicWindowsRuntimeCast(typeof(GridViewItem))]
@@ -650,9 +652,9 @@ namespace Files.App.Views.Layouts
 				// Unfocus the ListView so keyboard shortcut can be handled (alt + shift + "+")
 				Focus(FocusState.Pointer);
 			}
-			else if (e.Key == VirtualKey.Up || e.Key == VirtualKey.Down)
+			else if (e.Key == VirtualKey.Up || e.Key == VirtualKey.Down || FileList.Items.Count == 1 && (e.Key == VirtualKey.Left || e.Key == VirtualKey.Right))
 			{
-				// If list has only one item, select it on arrow down/up (#5681)
+				// If list has only one item, select it on any arrow key (#5681)
 				if (IsItemSelected)
 					return;
 
@@ -708,6 +710,7 @@ namespace Files.App.Views.Layouts
 
 		[DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
 		[DynamicWindowsRuntimeCast(typeof(Rectangle))]
+		[DynamicWindowsRuntimeCast(typeof(CheckBox))]
 		[DynamicWindowsRuntimeCast(typeof(TextBlock))]
 		[DynamicWindowsRuntimeCast(typeof(GridViewItem))]
 		[DynamicWindowsRuntimeCast(typeof(Popup))]
@@ -732,7 +735,8 @@ namespace Files.App.Views.Layouts
 			// Skip code if the control or shift key is pressed or if the user is using multiselect
 			if (ctrlPressed ||
 				shiftPressed ||
-				clickedItem is Microsoft.UI.Xaml.Shapes.Rectangle)
+				clickedItem is Microsoft.UI.Xaml.Shapes.Rectangle ||
+				clickedItem?.FindAscendantOrSelf<CheckBox>() is not null)
 			{
 				e.Handled = true;
 				return;

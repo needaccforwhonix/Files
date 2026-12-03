@@ -452,7 +452,7 @@ namespace Files.App.UserControls
 			else if (e.NewMode == OmnibarSearchMode)
 			{
 				// Preserve existing search query or clear for new search
-				if (!viewModel.InstanceViewModel.IsPageTypeSearchResults)
+				if (viewModel.InstanceViewModel?.IsPageTypeSearchResults is not true)
 					viewModel.OmnibarSearchModeText = string.Empty;
 				else
 					viewModel.OmnibarSearchModeText = viewModel.InstanceViewModel.CurrentSearchQuery;
@@ -533,6 +533,27 @@ namespace Files.App.UserControls
 		private string? TakePendingPathModeInput(NavigationToolbarViewModel viewModel)
 		{
 			return Omnibar.IsFocused ? viewModel.TakePendingPathModeInput() : null;
+		}
+
+		/// <summary>
+		/// Moves the focus of the sidebar toggle button to the active pane, so that it doesn't land in the Omnibar when the button goes away.
+		/// </summary>
+		public void MoveSidebarPaneToggleButtonFocusToActivePane()
+		{
+			if (SidebarPaneToggleButton is null || SidebarPaneToggleButton.FocusState is FocusState.Unfocused)
+				return;
+
+			var paneHolder = ContentPageContext.ShellPage?.PaneHolder;
+			paneHolder?.FocusActivePane();
+			if (SidebarPaneToggleButton.FocusState is FocusState.Unfocused)
+				return;
+
+			// An empty pane only takes the focus from a text box
+			DispatcherQueue.TryEnqueue(() =>
+			{
+				Omnibar.IsFocused = false;
+				paneHolder?.FocusActivePane();
+			});
 		}
 
 		private void Omnibar_FocusRedirectRequested(Omnibar sender, EventArgs args)
